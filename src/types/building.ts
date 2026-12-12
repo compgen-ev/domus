@@ -22,8 +22,8 @@ export type BuildingFeatureProperties = Omit<WikidataBuilding, 'lat' | 'lng'>;
 
 /**
  * A link to an external resource about an entity. Domus lists a resource when
- * it is reachable from Wikidata, free to read without an account, and a
- * collaborative non-commercial genealogy project; open data comes first.
+ * it is reachable from the entity's Wikidata item or ID, free to read without
+ * an account, and a non-commercial genealogy project; open data comes first.
  */
 export interface ExternalLink {
   /** Plain name of the resource, never a logo or brand mark. */

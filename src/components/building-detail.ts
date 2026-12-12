@@ -3,6 +3,7 @@ import { customElement, property, state } from 'lit/decorators.js';
 import { localized, msg } from '@lit/localize';
 import type { WikidataBuilding, WikidataItem, BuildingDetail as BuildingDetailData, PersonRef, AddressEntry, ExternalLink, SavedBuildingValues } from '../types/building';
 import type { OhmBuildingPrefill } from '../services/ohm';
+import { humanLineageLink } from '../services/humanlineage';
 import { baseStyles } from '../styles/shared';
 import { buttonStyles, badgeStyles } from '../styles/design-tokens';
 import { formatStatementDate, formatDateValue, type WikidataTime } from '../utils/dates';
@@ -515,8 +516,11 @@ export class BuildingDetail extends LitElement {
   @state() private expanded = false;
   @state() private linkCopied = false;
   @state() private showAllPhotos = false;
+  /** HumanLineage profile links found so far, by person QID. */
+  @state() private humanLineageLinks = new Map<string, string>();
 
   protected willUpdate(changed: PropertyValues) {
+    if (changed.has('detail') && this.detail) this._lookUpHumanLineage(this.detail);
     if (changed.has('building') || changed.has('newBuildingCoords')) {
       this.toggleAttribute('open', this.building !== null || this.newBuildingCoords !== null);
     }
@@ -619,12 +623,34 @@ export class BuildingDetail extends LitElement {
     `;
   }
 
+  /**
+   * Asks HumanLineage about every person and organisation of the building
+   * and records each profile found; organisations simply have none.
+   */
+  private _lookUpHumanLineage(detail: BuildingDetailData) {
+    const ids = new Set(
+      [...detail.occupants, ...detail.owners, ...detail.architects, ...detail.commissionedBy].map((p) => p.id),
+    );
+    for (const id of ids) {
+      if (this.humanLineageLinks.has(id)) continue;
+      void humanLineageLink(id).then((url) => {
+        if (url) this.humanLineageLinks = new Map(this.humanLineageLinks).set(id, url);
+      });
+    }
+  }
+
+  /** The person's links, with HumanLineage last once a profile is known. */
+  private _links(p: PersonRef): ExternalLink[] | undefined {
+    const url = this.humanLineageLinks.get(p.id);
+    return url ? [...(p.links ?? []), { label: 'HumanLineage', url }] : p.links;
+  }
+
   private _personItems(people: PersonRef[]) {
     return people.map((p) => ({
       primary: p.label,
       href: `https://www.wikidata.org/wiki/${p.id}`,
       range: yearRange(p.start, p.end),
-      links: p.links,
+      links: this._links(p),
     }));
   }
 
@@ -632,7 +658,7 @@ export class BuildingDetail extends LitElement {
     return entities.map((e) => ({
       primary: e.label,
       href: `https://www.wikidata.org/wiki/${e.id}`,
-      links: e.links,
+      links: this._links(e),
     }));
   }
 
