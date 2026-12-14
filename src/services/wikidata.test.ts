@@ -82,10 +82,12 @@ describe('fetchBuildingDetail person links', () => {
       occupantWikiTree: literal('Müller-1'),
       occupantGenWiki: literal('4711'),
       occupantFamilySearch: literal('G32B-WP5'),
+      occupantFactGrid: literal('Q12345'),
     });
     const detail = await fetchBuildingDetail('Q1');
     expect(detail.occupants[0].links).toEqual([
       { label: 'GenWiki', url: 'https://wiki.genealogy.net/?curid=4711' },
+      { label: 'FactGrid', url: 'https://database.factgrid.de/wiki/Item:Q12345' },
       { label: 'WikiTree', url: 'https://www.wikitree.com/wiki/Müller-1' },
       { label: 'FamilySearch', url: 'https://ancestors.familysearch.org/en/G32B-WP5' },
     ]);

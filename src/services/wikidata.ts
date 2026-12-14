@@ -190,6 +190,7 @@ interface TimeStatementBindings {
  */
 const PERSON_LINK_SOURCES = [
   { suffix: 'GenWiki', prop: 'P14871', label: 'GenWiki', url: (id: string) => `https://wiki.genealogy.net/?curid=${id}` },
+  { suffix: 'FactGrid', prop: 'P8168', label: 'FactGrid', url: (id: string) => `https://database.factgrid.de/wiki/Item:${id}` },
   { suffix: 'WikiTree', prop: 'P2949', label: 'WikiTree', url: (id: string) => `https://www.wikitree.com/wiki/${id}` },
   // The public "Ancestors" page, which needs no FamilySearch account.
   { suffix: 'FamilySearch', prop: 'P2889', label: 'FamilySearch', url: (id: string) => `https://ancestors.familysearch.org/en/${id}` },
