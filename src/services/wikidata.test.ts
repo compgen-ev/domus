@@ -81,11 +81,13 @@ describe('fetchBuildingDetail person links', () => {
       occupantLabel: literal('Anna'),
       occupantWikiTree: literal('Müller-1'),
       occupantGenWiki: literal('4711'),
+      occupantFamilySearch: literal('G32B-WP5'),
     });
     const detail = await fetchBuildingDetail('Q1');
     expect(detail.occupants[0].links).toEqual([
       { label: 'GenWiki', url: 'https://wiki.genealogy.net/?curid=4711' },
       { label: 'WikiTree', url: 'https://www.wikitree.com/wiki/Müller-1' },
+      { label: 'FamilySearch', url: 'https://ancestors.familysearch.org/en/G32B-WP5' },
     ]);
   });
 
